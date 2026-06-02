@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hand Gesture Hologram - Multi-Shape</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050505;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        #container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #webcam {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 160px;
+            height: 120px;
+            transform: scaleX(-1);
+            border: 2px solid #00ffcc;
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        #ui-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #00ffcc;
+            box-shadow: 0 4px 20px rgba(0, 255, 204, 0.15);
+        }
+
+        h1 { margin: 0 0 15px 0; font-size: 1.2rem; color: #00ffcc; text-transform: uppercase; letter-spacing: 1px; }
+        p { margin: 5px 0; font-size: 0.9rem; color: #ccc; }
+        
+        .status {
+            color: #ff3366;
+            font-weight: bold;
+            margin-bottom: 15px !important;
+        }
+
+        /* Shape Selector Styling */
+        .selector-container {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: #00ffcc;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+        select {
+            background: #111;
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+            padding: 8px;
+            border-radius: 4px;
+            width: 100%;
+            cursor: pointer;
+            outline: none;
+            font-weight: bold;
+        }
+        select:hover {
+            background: #1a1a1a;
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <div id="container">
+        <div id="ui-panel">
+            <h1>Hologram Control</h1>
+            <p id="loading-status" class="status">Loading AI Hand Tracking...</p>
+            
+            <div class="selector-container">
+                <label for="shapeSelect">Select Hologram Shape:</label>
+                <select id="shapeSelect">
+                    <option value="torusKnot">Torus Knot (Default)</option>
+                    <option value="cube">Sci-Fi Cube</option>
+                    <option value="sphere">Geodesic Sphere</option>
+                    <option value="pyramid">Cyber Pyramid</option>
+                </select>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #333; margin: 15px 0;">
+            <p>🖐️ <b>Move Hand:</b> Rotate Object</p>
+            <p>👌 <b>Pinch Fingers:</b> Scale Size</p>
+        </div>
+        <video id="webcam" autoplay playsinline></video>
+    </div>
+
+    <script>
+        const videoElement = document.getElementById('webcam');
+        const statusText = document.getElementById('loading-status');
+        const shapeSelect = document.getElementById('shapeSelect');
+        
+        // --- THREE.JS SETUP ---
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x050505, 0.015);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('container').appendChild(renderer.domElement);
+
+        // Core Hologram Material (Shared by all shapes)
+        const hologramMaterial = new THREE.MeshBasicMaterial({
+            color: 0x00ffcc,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.85
+        });
+
+        // Dictionary of our available shape geometries
+        const geometries = {
+            torusKnot: new THREE.TorusKnotGeometry(8, 2.5, 100, 16),
+            cube: new THREE.BoxGeometry(12, 12, 12, 4, 4, 4),
+            sphere: new THREE.SphereGeometry(10, 16, 16),
+            pyramid: new THREE.ConeGeometry(10, 15, 4, 4)
+        };
+
+        // Initialize with the default shape (Torus Knot)
+        let currentGeometry = geometries.torusKnot;
+        let hologramObj = new THREE.Mesh(currentGeometry, hologramMaterial);
+        scene.add(hologramObj);
+
+        // Grid Floor
+        const gridHelper = new THREE.GridHelper(200, 50, 0x00ffcc, 0x113333);
+        gridHelper.position.y = -30;
+        scene.add(gridHelper);
+
+        camera.position.z = 40;
+
+        // --- HANDLE SHAPE SWITCHING ---
+        shapeSelect.addEventListener('change', (e) => {
+            const selectedShape = e.target.value;
+            
+            // Save current transformation details so swapping feels smooth
+            const currentRotation = { x: hologramObj.rotation.x, y: hologramObj.rotation.y };
+            const currentScale = hologramObj.scale.clone();
+
+            // Remove old object, hook up new geometry, and add back to scene
+            scene.remove(hologramObj);
+            hologramObj = new THREE.Mesh(geometries[selectedShape], hologramMaterial);
+            
+            // Re-apply rotation and scale transitions
+            hologramObj.rotation.set(currentRotation.x, currentRotation.y, 0);
+            hologramObj.scale.copy(currentScale);
+            
+            scene.add(hologramObj);
+        });
+
+        // Render Loop
+        function animate() {
+            requestAnimationFrame(animate);
+            // Slow ambient spin when no tracking data overrides it
+            hologramObj.rotation.y += 0.003;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+
+        // --- TRACKING AND INTERACTION ---
+        function getDistance(pt1, pt2) {
+            return Math.sqrt(
+                Math.pow(pt1.x - pt2.x, 2) + Math.pow(pt1.y - pt2.y, 2) + Math.pow(pt1.z - pt2.z, 2)
+            );
+        }
+
+        function onResults(results) {
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                statusText.innerText = "Tracking Active";
+                statusText.style.color = "#00ffcc";
+                
+                const landmarks = results.multiHandLandmarks[0];
+
+                // 1. Hand movement = Object Rotation
+                const wrist = landmarks[0];
+                const targetRotationX = (wrist.y - 0.5) * Math.PI * 2;
+                const targetRotationY = (wrist.x - 0.5) * Math.PI * 2;
+                
+                hologramObj.rotation.x += (targetRotationX - hologramObj.rotation.x) * 0.1;
+                hologramObj.rotation.y += (targetRotationY - hologramObj.rotation.y) * 0.1;
+
+                // 2. Pinching = Scaling
+                const thumbTip = landmarks[4];
+                const indexTip = landmarks[8];
+                const pinchDistance = getDistance(thumbTip, indexTip);
+                
+                let targetScale = pinchDistance * 5.5; 
+                targetScale = Math.max(0.2, Math.min(targetScale, 3.0)); // Boundary limits
+                
+                hologramObj.scale.set(targetScale, targetScale, targetScale);
+
+                // 3. Hand Depth = Dynamic Neon Hues
+                const depth = Math.abs(wrist.z);
+                hologramMaterial.color.setHSL(depth * 4.5, 1, 0.5);
+
+            } else {
+                statusText.innerText = "Hand Not Detected";
+                statusText.style.color = "#ff3366";
+            }
+        }
+
+        // Initialize MediaPipe Hands
+        const hands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+
+        hands.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+        });
+        hands.onResults(onResults);
+
+        // Webcam initialization
+        const cameraUtils = new Camera(videoElement, {
+            onFrame: async () => {
+                await hands.send({ image: videoElement });
+            },
+            width: 640,
+            height: 480
+        });
+        
+        cameraUtils.start()
+            .then(() => {
+                statusText.innerText = "Ready! Put hand in camera view.";
+                statusText.style.color = "#ffff00";
+            })
+            .catch(err => {
+                statusText.innerText = "Camera access denied: " + err.message;
+            });
+    </script>
+</body>
+</html>
