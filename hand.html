@@ -3,15 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hand Gesture Hologram - Multi-Shape</title>
+    <title>Stark Industries - Holographic Interface v4.0</title>
     <style>
         body {
             margin: 0;
             padding: 0;
-            background-color: #050505;
-            color: #fff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #02080f;
+            color: #00f0ff;
+            font-family: 'Courier New', Courier, monospace;
             overflow: hidden;
+        }
+
+        /* Iron Man Scanline Overlay Overlay */
+        body::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 240, 255, 0.07) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 5;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
         }
 
         #container {
@@ -29,61 +41,82 @@
 
         #webcam {
             position: absolute;
-            bottom: 20px;
-            right: 20px;
-            width: 160px;
-            height: 120px;
+            bottom: 25px;
+            right: 25px;
+            width: 180px;
+            height: 135px;
             transform: scaleX(-1);
-            border: 2px solid #00ffcc;
-            border-radius: 8px;
+            border: 1px solid #00f0ff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+            border-radius: 4px;
             z-index: 10;
+            background-color: #01050a;
+            opacity: 0.6;
         }
 
         #ui-panel {
             position: absolute;
-            top: 20px;
-            left: 20px;
+            top: 25px;
+            left: 25px;
             z-index: 10;
-            background: rgba(0, 0, 0, 0.75);
+            background: rgba(2, 12, 24, 0.85);
             padding: 20px;
-            border-radius: 8px;
-            border-left: 4px solid #00ffcc;
-            box-shadow: 0 4px 20px rgba(0, 255, 204, 0.15);
+            border: 1px solid #00f0ff;
+            border-radius: 4px;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.2);
+            width: 280px;
         }
 
-        h1 { margin: 0 0 15px 0; font-size: 1.2rem; color: #00ffcc; text-transform: uppercase; letter-spacing: 1px; }
-        p { margin: 5px 0; font-size: 0.9rem; color: #ccc; }
+        h1 { 
+            margin: 0 0 5px 0; 
+            font-size: 1.1rem; 
+            color: #ffffff; 
+            text-transform: uppercase; 
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px #00f0ff;
+        }
+        
+        .sub-header {
+            font-size: 0.65rem;
+            color: #00f0ff;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+            padding-bottom: 5px;
+        }
+
+        p { margin: 6px 0; font-size: 0.75rem; color: #8ab4f8; }
         
         .status {
-            color: #ff3366;
+            color: #ffaa00;
             font-weight: bold;
             margin-bottom: 15px !important;
+            text-transform: uppercase;
+            font-size: 0.8rem;
         }
 
-        /* Shape Selector Styling */
         .selector-container {
             margin-bottom: 15px;
         }
         label {
             display: block;
-            font-size: 0.8rem;
-            color: #00ffcc;
+            font-size: 0.65rem;
+            color: #ffffff;
             margin-bottom: 5px;
-            text-transform: uppercase;
+            letter-spacing: 1px;
         }
         select {
-            background: #111;
-            color: #00ffcc;
-            border: 1px solid #00ffcc;
+            background: #010d1a;
+            color: #00f0ff;
+            border: 1px solid #00f0ff;
             padding: 8px;
-            border-radius: 4px;
+            border-radius: 2px;
             width: 100%;
             cursor: pointer;
             outline: none;
+            font-family: 'Courier New', Courier, monospace;
             font-weight: bold;
-        }
-        select:hover {
-            background: #1a1a1a;
+            box-shadow: inset 0 0 5px rgba(0, 240, 255, 0.4);
         }
     </style>
 
@@ -96,22 +129,30 @@
 
     <div id="container">
         <div id="ui-panel">
-            <h1>Hologram Control</h1>
-            <p id="loading-status" class="status">Loading AI Hand Tracking...</p>
+            <h1>STARK HUD v4.0</h1>
+            <div class="sub-header">MARK MXXVI HOLO-PROJECTOR</div>
+            <p id="loading-status" class="status">CONNECTING TO NEURAL LINK...</p>
             
             <div class="selector-container">
-                <label for="shapeSelect">Select Hologram Shape:</label>
+                <label for="shapeSelect">SELECT MATRIX MATRIX:</label>
                 <select id="shapeSelect">
-                    <option value="torusKnot">Torus Knot (Default)</option>
-                    <option value="cube">Sci-Fi Cube</option>
-                    <option value="sphere">Geodesic Sphere</option>
-                    <option value="pyramid">Cyber Pyramid</option>
+                    <optgroup label="Cosmic Core">
+                        <option value="tesseract">4D Tesseract Core</option>
+                        <option value="infinity">Infinity Loop (∞)</option>
+                        <option value="blackhole">Singularity Vector</option>
+                    </optgroup>
+                    <optgroup label="Arc Realism">
+                        <option value="theta">Theta Blueprint (θ)</option>
+                        <option value="phi">Quantum Chamber (Φ)</option>
+                        <option value="pi">Pi Algorithm (π)</option>
+                    </optgroup>
                 </select>
             </div>
 
-            <hr style="border: 0; border-top: 1px solid #333; margin: 15px 0;">
-            <p>🖐️ <b>Move Hand:</b> Rotate Object</p>
-            <p>👌 <b>Pinch Fingers:</b> Scale Size</p>
+            <hr style="border: 0; border-top: 1px solid rgba(0, 240, 255, 0.3); margin: 15px 0;">
+            <p>&gt; PALM DIRECTION: ROTATION</p>
+            <p>&gt; PINCH INDEX-THUMB: SCALE</p>
+            <p>&gt; DEPTH Z-AXIS: HUE RE-CALIBRATION</p>
         </div>
         <video id="webcam" autoplay playsinline></video>
     </div>
@@ -121,72 +162,153 @@
         const statusText = document.getElementById('loading-status');
         const shapeSelect = document.getElementById('shapeSelect');
         
-        // --- THREE.JS SETUP ---
+        // --- STARK ENGINE SCENE SETUP ---
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x050505, 0.015);
+        scene.fog = new THREE.FogExp2(0x02080f, 0.012);
 
         const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         document.getElementById('container').appendChild(renderer.domElement);
 
-        // Core Hologram Material (Shared by all shapes)
-        const hologramMaterial = new THREE.MeshBasicMaterial({
-            color: 0x00ffcc,
+        // Neon Additive Material (Crucial for that intense Iron Man glow effect)
+        const holoWireMaterial = new THREE.MeshBasicMaterial({
+            color: 0x00f0ff,
             wireframe: true,
             transparent: true,
-            opacity: 0.85
+            opacity: 0.65,
+            blending: THREE.AdditiveBlending
         });
 
-        // Dictionary of our available shape geometries
-        const geometries = {
-            torusKnot: new THREE.TorusKnotGeometry(8, 2.5, 100, 16),
-            cube: new THREE.BoxGeometry(12, 12, 12, 4, 4, 4),
-            sphere: new THREE.SphereGeometry(10, 16, 16),
-            pyramid: new THREE.ConeGeometry(10, 15, 4, 4)
-        };
-
-        // Initialize with the default shape (Torus Knot)
-        let currentGeometry = geometries.torusKnot;
-        let hologramObj = new THREE.Mesh(currentGeometry, hologramMaterial);
-        scene.add(hologramObj);
-
-        // Grid Floor
-        const gridHelper = new THREE.GridHelper(200, 50, 0x00ffcc, 0x113333);
-        gridHelper.position.y = -30;
-        scene.add(gridHelper);
-
-        camera.position.z = 40;
-
-        // --- HANDLE SHAPE SWITCHING ---
-        shapeSelect.addEventListener('change', (e) => {
-            const selectedShape = e.target.value;
-            
-            // Save current transformation details so swapping feels smooth
-            const currentRotation = { x: hologramObj.rotation.x, y: hologramObj.rotation.y };
-            const currentScale = hologramObj.scale.clone();
-
-            // Remove old object, hook up new geometry, and add back to scene
-            scene.remove(hologramObj);
-            hologramObj = new THREE.Mesh(geometries[selectedShape], hologramMaterial);
-            
-            // Re-apply rotation and scale transitions
-            hologramObj.rotation.set(currentRotation.x, currentRotation.y, 0);
-            hologramObj.scale.copy(currentScale);
-            
-            scene.add(hologramObj);
+        const particleMaterial = new THREE.PointsMaterial({
+            color: 0x00f0ff,
+            size: 0.4,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
         });
 
-        // Render Loop
+        let hologramGroup = new THREE.Group();
+        scene.add(hologramGroup);
+        camera.position.z = 45;
+
+        // Tactical Data Reticles Base Rings
+        let reticleGroup = new THREE.Group();
+        scene.add(reticleGroup);
+
+        function createTacticalReticles() {
+            reticleGroup.clear();
+            
+            const ringGeo1 = new THREE.RingGeometry(18, 18.3, 40);
+            const ringGeo2 = new THREE.RingGeometry(14, 14.1, 4, 1, 0, Math.PI * 1.5); // Broken data ring
+            const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x00f0ff, side: THREE.DoubleSide, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending });
+            
+            const r1 = new THREE.Mesh(ringGeo1, ringMaterial);
+            const r2 = new THREE.Mesh(ringGeo2, ringMaterial);
+            
+            r1.rotation.x = Math.PI / 2;
+            r2.rotation.x = Math.PI / 2;
+            r1.position.y = -18;
+            r2.position.y = -18;
+
+            reticleGroup.add(r1, r2);
+        }
+        createTacticalReticles();
+
+        // --- PROCEDURAL ARCHITECTURE GENERATION ---
+        function generateProceduralHologram(type) {
+            hologramGroup.clear(); 
+
+            let displayMesh, particleGeo;
+
+            if (type === 'tesseract') {
+                const outerGeo = new THREE.BoxGeometry(13, 13, 13);
+                const outer = new THREE.Mesh(outerGeo, holoWireMaterial);
+                const innerGeo = new THREE.BoxGeometry(6.5, 6.5, 6.5);
+                const inner = new THREE.Mesh(innerGeo, holoWireMaterial);
+                hologramGroup.add(outer, inner);
+
+                const outerVerts = outerGeo.attributes.position.array;
+                const innerVerts = innerGeo.attributes.position.array;
+                const lineMat = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending });
+                
+                for(let i=0; i<outerVerts.length; i+=3) {
+                    const points = [
+                        new THREE.Vector3(outerVerts[i], outerVerts[i+1], outerVerts[i+2]),
+                        new THREE.Vector3(innerVerts[i], innerVerts[i+1], innerVerts[i+2])
+                    ];
+                    const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
+                    hologramGroup.add(new THREE.Line(lineGeo, lineMat));
+                }
+                particleGeo = new THREE.BoxGeometry(15, 15, 15, 4, 4, 4);
+
+            } else if (type === 'infinity') {
+                displayMesh = new THREE.Mesh(new THREE.TorusKnotGeometry(7, 2.2, 120, 14, 1, 2), holoWireMaterial);
+                hologramGroup.add(displayMesh);
+                particleGeo = new THREE.TorusKnotGeometry(7, 2.2, 120, 14, 1, 2);
+
+            } else if (type === 'blackhole') {
+                const horizon = new THREE.Mesh(new THREE.SphereGeometry(3.5, 16, 16), new THREE.MeshBasicMaterial({ color: 0x02080f }));
+                const disk = new THREE.Mesh(new THREE.RingGeometry(4.5, 18, 30, 8), holoWireMaterial);
+                disk.rotation.x = Math.PI / 2.3;
+                hologramGroup.add(horizon, disk);
+                particleGeo = new THREE.RingGeometry(4.5, 18, 30, 4);
+
+            } else if (type === 'theta') {
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(8, 1.2, 8, 32), holoWireMaterial);
+                const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 15, 8), holoWireMaterial);
+                bar.rotation.z = Math.PI / 2;
+                hologramGroup.add(ring, bar);
+                particleGeo = new THREE.TorusGeometry(8, 1.2, 8, 16);
+
+            } else if (type === 'phi') {
+                const core = new THREE.Mesh(new THREE.SphereGeometry(7, 12, 12), holoWireMaterial);
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 20, 8), holoWireMaterial);
+                hologramGroup.add(core, pole);
+                particleGeo = new THREE.SphereGeometry(7.5, 10, 10);
+
+            } else if (type === 'pi') {
+                const topBar = new THREE.Mesh(new THREE.BoxGeometry(16, 1.5, 2.5), holoWireMaterial); topBar.position.y = 6;
+                const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(1.8, 12, 1.8), holoWireMaterial); leftLeg.position.set(-4, 0, 0);
+                const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(1.8, 12, 1.8), holoWireMaterial); rightLeg.position.set(4, 0, 0);
+                hologramGroup.add(topBar, leftLeg, rightLeg);
+                particleGeo = new THREE.BoxGeometry(16, 13, 4, 3, 3, 3);
+            }
+
+            // Create Stark holographic floating data points/particles wrapper
+            if (particleGeo) {
+                const points = new THREE.Points(particleGeo, particleMaterial);
+                hologramGroup.add(points);
+            }
+        }
+
+        generateProceduralHologram('tesseract');
+        shapeSelect.addEventListener('change', (e) => generateProceduralHologram(e.target.value));
+
+        // Animation Engine Loop
         function animate() {
             requestAnimationFrame(animate);
-            // Slow ambient spin when no tracking data overrides it
-            hologramObj.rotation.y += 0.003;
+            
+            // Dynamic Ambient Spinning
+            if(shapeSelect.value === 'tesseract' && hologramGroup.children.length >= 2) {
+                hologramGroup.children[0].rotation.y += 0.005;
+                hologramGroup.children[1].rotation.x -= 0.003;
+            } else if(shapeSelect.value === 'blackhole' && hologramGroup.children.length >= 2) {
+                hologramGroup.children[1].rotation.z += 0.015; 
+            } else {
+                hologramGroup.rotation.y += 0.004;
+            }
+
+            // Spin Tactical Base rings in opposite directions
+            if (reticleGroup.children.length >= 2) {
+                reticleGroup.children[0].rotation.z += 0.002;
+                reticleGroup.children[1].rotation.z -= 0.006;
+            }
+            
             renderer.render(scene, camera);
         }
         animate();
 
-        // Resize handler
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
@@ -194,77 +316,65 @@
         });
 
 
-        // --- TRACKING AND INTERACTION ---
+        // --- COMPUTER VISION LINK ENGINE ---
         function getDistance(pt1, pt2) {
-            return Math.sqrt(
-                Math.pow(pt1.x - pt2.x, 2) + Math.pow(pt1.y - pt2.y, 2) + Math.pow(pt1.z - pt2.z, 2)
-            );
+            return Math.sqrt(Math.pow(pt1.x-pt2.x,2) + Math.pow(pt1.y-pt2.y,2) + Math.pow(pt1.z-pt2.z,2));
         }
 
         function onResults(results) {
             if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-                statusText.innerText = "Tracking Active";
-                statusText.style.color = "#00ffcc";
+                statusText.innerText = "LINK ESTABLISHED // ONLINE";
+                statusText.style.color = "#00f0ff";
                 
                 const landmarks = results.multiHandLandmarks[0];
-
-                // 1. Hand movement = Object Rotation
                 const wrist = landmarks[0];
+                
+                // Rotation Control Mapping
                 const targetRotationX = (wrist.y - 0.5) * Math.PI * 2;
                 const targetRotationY = (wrist.x - 0.5) * Math.PI * 2;
-                
-                hologramObj.rotation.x += (targetRotationX - hologramObj.rotation.x) * 0.1;
-                hologramObj.rotation.y += (targetRotationY - hologramObj.rotation.y) * 0.1;
+                hologramGroup.rotation.x += (targetRotationX - hologramGroup.rotation.x) * 0.12;
+                hologramGroup.rotation.y += (targetRotationY - hologramGroup.rotation.y) * 0.12;
 
-                // 2. Pinching = Scaling
-                const thumbTip = landmarks[4];
-                const indexTip = landmarks[8];
-                const pinchDistance = getDistance(thumbTip, indexTip);
+                // Index-to-Thumb Dynamic Pinch Scale Control
+                const pinchDistance = getDistance(landmarks[4], landmarks[8]);
+                let targetScale = pinchDistance * 6.5; 
+                targetScale = Math.max(0.25, Math.min(targetScale, 3.8));
                 
-                let targetScale = pinchDistance * 5.5; 
-                targetScale = Math.max(0.2, Math.min(targetScale, 3.0)); // Boundary limits
+                hologramGroup.scale.set(targetScale, targetScale, targetScale);
                 
-                hologramObj.scale.set(targetScale, targetScale, targetScale);
+                // Scale target floor reticle systems synchronously
+                reticleGroup.scale.set(targetScale, 1, targetScale);
 
-                // 3. Hand Depth = Dynamic Neon Hues
-                const depth = Math.abs(wrist.z);
-                hologramMaterial.color.setHSL(depth * 4.5, 1, 0.5);
+                // Laser Color Frequency Calibration based on camera proximity depth
+                const depthHSL = Math.abs(wrist.z) * 5.0;
+                holoWireMaterial.color.setHSL(depthHSL, 1, 0.5);
+                particleMaterial.color.setHSL(depthHSL, 1, 0.5);
+                reticleGroup.children.forEach(ring => ring.material.color.setHSL(depthHSL, 1, 0.5));
 
             } else {
-                statusText.innerText = "Hand Not Detected";
-                statusText.style.color = "#ff3366";
+                statusText.innerText = "SCANNING FOR NEURAL LINK...";
+                statusText.style.color = "#ffaa00";
             }
         }
 
-        // Initialize MediaPipe Hands
-        const hands = new Hands({
-            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
-        });
-
-        hands.setOptions({
-            maxNumHands: 1,
-            modelComplexity: 1,
-            minDetectionConfidence: 0.5,
-            minTrackingConfidence: 0.5
-        });
+        // Initialize WebCam Data Pipes
+        const hands = new Hands({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}` });
+        hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
         hands.onResults(onResults);
 
-        // Webcam initialization
         const cameraUtils = new Camera(videoElement, {
-            onFrame: async () => {
-                await hands.send({ image: videoElement });
-            },
-            width: 640,
-            height: 480
+            onFrame: async () => { await hands.send({ image: videoElement }); },
+            width: 640, height: 480
         });
-        
+
         cameraUtils.start()
-            .then(() => {
-                statusText.innerText = "Ready! Put hand in camera view.";
-                statusText.style.color = "#ffff00";
+            .then(() => { 
+                statusText.innerText = "HUD ACTIVE. READY FOR INPUT."; 
+                statusText.style.color = "#00f0ff"; 
             })
-            .catch(err => {
-                statusText.innerText = "Camera access denied: " + err.message;
+            .catch(err => { 
+                statusText.innerText = "ACCESS DENIED: RUN SERVER."; 
+                statusText.style.color = "#ff3366";
             });
     </script>
 </body>
